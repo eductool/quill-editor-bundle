@@ -1,0 +1,39 @@
+{% block quill_editor_widget %}
+    {% set quill_id = id ~ '_editor' %}
+    {% set textarea_class = (attr.class|default('') ~ ' quill-editor__input')|trim %}
+    {% set attr = attr|merge({'class': textarea_class}) %}
+    {% set container_attr = {
+        class: 'quill-editor__container',
+        id: quill_id,
+        'data-quill-editor-container': '1'
+    } %}
+    {% if quill.height is not null %}
+        {% set height_value = quill.height matches '/^\\d+$/' ? quill.height ~ 'px' : quill.height %}
+        {% set container_attr = container_attr|merge({'style': 'min-height: ' ~ height_value}) %}
+    {% endif %}
+    <div class="quill-editor" data-quill-editor-wrapper="1">
+        {{ block('textarea_widget') }}
+        <div{% for attrname, attrvalue in container_attr %} {{ attrname }}="{{ attrvalue }}"{% endfor %}></div>
+    </div>
+    <script>
+        (function () {
+            var queue = window.QuillEditorBundleQueue = window.QuillEditorBundleQueue || [];
+            queue.push({
+                textareaId: '{{ id }}',
+                containerId: '{{ quill_id }}',
+                options: {{ quill.options|json_encode|raw }},
+                includeCdn: {{ quill.include_cdn ? 'true' : 'false' }},
+                autoInitialize: {{ quill.auto_initialize ? 'true' : 'false' }},
+                assets: {{ quill.assets|json_encode|raw }}
+            });
+            var scriptUrl = '{{ asset(quill.assets.local_script) }}';
+            if (!document.querySelector('script[data-quill-editor-bundle]')) {
+                var script = document.createElement('script');
+                script.src = scriptUrl;
+                script.async = true;
+                script.dataset.quillEditorBundle = '1';
+                document.head.appendChild(script);
+            }
+        })();
+    </script>
+{% endblock %}
