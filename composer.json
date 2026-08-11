@@ -1,6 +1,7 @@
 {
     "name": "eductool/quill-editor-bundle",
     "description": "Symfony bundle providing a Quill.js form field.",
+    "version": "1.0.1",
     "type": "symfony-bundle",
     "license": "MIT",
     "authors": [
